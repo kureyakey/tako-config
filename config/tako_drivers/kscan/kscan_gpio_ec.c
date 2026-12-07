@@ -11,14 +11,15 @@
 #include <zephyr/device.h>
 #include <zephyr/drivers/adc.h>
 #include <zephyr/drivers/kscan.h>
+#include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 #include <zmk/event_manager.h>
 #include <zmk/events/activity_state_changed.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-#define WAIT_DISCHARGE()
-#define WAIT_CHARGE()
+#define WAIT_DISCHARGE() k_busy_wait(20)
+#define WAIT_CHARGE() k_busy_wait(10)
 
 #define DT_DRV_COMPAT zmk_kscan_gpio_ec
 
@@ -54,17 +55,17 @@ const uint16_t release_threshold[] = {
 
 /* RIGHT HAND */
 const uint16_t actuation_threshold[] = {
-    650, 650, 650, 650, 650,
-    650, 650, 650, 650, 650,
-    650, 650, 650, 650, 650,
-    650, 650, 650, 650, 650,
+    650, 650, 650, 650, 650, 650,
+    650, 650, 650, 650, 650, 650,
+    650, 650, 650, 650, 650, 650,
+    650, 650, 650, 650, 650, 650,
 };
 
 const uint16_t release_threshold[] = {
-    600, 600, 600, 600, 600,
-    600, 600, 600, 600, 600,
-    600, 600, 600, 600, 600,
-    600, 600, 600, 600, 600,
+    600, 600, 600, 600, 600, 600,
+    600, 600, 600, 600, 600, 600,
+    600, 600, 600, 600, 600, 600,
+    600, 600, 600, 600, 600, 600,
 };
 #endif
 // clang-format on
@@ -104,7 +105,7 @@ struct kscan_ec_config {
 static int state_index_rc(const struct kscan_ec_config *config, const int row,
                           const int col) {
   __ASSERT(row < config->rows, "Invalid row %i", row);
-  __ASSERT(col < config->cols, "Invalid col %i", row);
+  __ASSERT(col < config->cols, "Invalid col %i", col);
 
   return (row * config->cols) + col;
 }
@@ -146,8 +147,10 @@ static int kscan_ec_disable(const struct device *dev) {
 }
 
 static void kscan_ec_timer_handler(struct k_timer *timer) {
+  struct k_work_sync sync;
   struct kscan_ec_data *data =
       CONTAINER_OF(timer, struct kscan_ec_data, work_timer);
+  ARG_UNUSED(sync);
   k_work_submit(&data->work);
 }
 
@@ -169,12 +172,12 @@ static void kscan_ec_work_handler(struct k_work *work) {
   for (int col = 0; col < config->cols; col++) {
     uint8_t ch = config->col_channels[col];
 
-    // Select mux
-    gpio_pin_set_dt(&config->mux_en.spec, 1);
+    // Select mux channel first, then enable mux
+    gpio_pin_set_dt(&config->mux_en.spec, 0);
     gpio_pin_set_dt(&config->mux_sels.gpios[0].spec, ch & 1);
     gpio_pin_set_dt(&config->mux_sels.gpios[1].spec, ch & 2);
     gpio_pin_set_dt(&config->mux_sels.gpios[2].spec, ch & 4);
-    gpio_pin_set_dt(&config->mux_en.spec, 0);
+    gpio_pin_set_dt(&config->mux_en.spec, 1);
 
     for (int row = 0; row < config->rows; row++) {
       const int index = state_index_rc(config, row, col);
@@ -204,6 +207,8 @@ static void kscan_ec_work_handler(struct k_work *work) {
       gpio_pin_configure_dt(&config->discharge.spec, GPIO_OUTPUT);
       WAIT_DISCHARGE();
     }
+
+    gpio_pin_set_dt(&config->mux_en.spec, 0);
   }
 
   /* Power off */
