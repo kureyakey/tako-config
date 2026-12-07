@@ -54,17 +54,17 @@ const uint16_t release_threshold[] = {
 
 /* RIGHT HAND */
 const uint16_t actuation_threshold[] = {
-    550, 550, 550, 550, 550, 550,
-    550, 550, 550, 550, 550, 550,
-    550, 550, 550, 550, 550, 550,
-    550, 550, 550, 550, 550, 550,
+    220, 220, 220, 220, 220,
+    220, 220, 220, 220, 220,
+    220, 220, 220, 220, 220,
+    220, 220, 220, 220, 220,
 };
 
 const uint16_t release_threshold[] = {
-    500, 500, 500, 500, 500, 500,
-    500, 500, 500, 500, 500, 500,
-    500, 500, 500, 500, 500, 500,
-    500, 500, 500, 500, 500, 500,
+    170, 170, 170, 170, 170,
+    170, 170, 170, 170, 170,
+    170, 170, 170, 170, 170,
+    170, 170, 170, 170, 170,
 };
 #endif
 // clang-format on
@@ -146,8 +146,10 @@ static int kscan_ec_disable(const struct device *dev) {
 }
 
 static void kscan_ec_timer_handler(struct k_timer *timer) {
+  struct k_work_sync sync;
   struct kscan_ec_data *data =
       CONTAINER_OF(timer, struct kscan_ec_data, work_timer);
+  ARG_UNUSED(sync);
   k_work_submit(&data->work);
 }
 
@@ -334,52 +336,4 @@ static int kscan_ec_activity_event_handler(const struct device *dev,
   }
 
   LOG_DBG("Setting poll period to %dms", poll_period);
-  k_timer_start(&data->work_timer, K_MSEC(poll_period), K_MSEC(poll_period));
-
-  return 0;
-}
-
-static const struct kscan_driver_api kscan_ec_api = {
-    .config = kscan_ec_configure,
-    .enable_callback = kscan_ec_enable,
-    .disable_callback = kscan_ec_disable};
-
-#define KSCAN_EC_INIT(n)                                                       \
-  static struct kscan_gpio kscan_ec_row_gpios_##n[] = {                        \
-      LISTIFY(INST_ROWS_LEN(n), KSCAN_GPIO_ROW_CFG_INIT, (, ), n)};            \
-  static struct kscan_gpio kscan_ec_mux_sel_gpios_##n[] = {                    \
-      LISTIFY(INST_MUX_SELS_LEN(n), KSCAN_GPIO_MUX_SEL_CFG_INIT, (, ), n)};    \
-                                                                               \
-  static bool kscan_ec_matrix_state_##n[INST_MATRIX_LEN(n)];                   \
-                                                                               \
-  static struct kscan_ec_data kscan_ec_data_##n = {                            \
-      .matrix_state = kscan_ec_matrix_state_##n,                               \
-  };                                                                           \
-                                                                               \
-  static struct kscan_ec_config kscan_ec_config_##n = {                        \
-      .direct = KSCAN_GPIO_LIST(kscan_ec_row_gpios_##n),                       \
-      .mux_sels = KSCAN_GPIO_LIST(kscan_ec_mux_sel_gpios_##n),                 \
-      .power = KSCAN_GPIO_GET_BY_IDX(DT_DRV_INST(n), power_gpios, 0),          \
-      .mux_en = KSCAN_GPIO_GET_BY_IDX(DT_DRV_INST(n), mux_en_gpios, 0),        \
-      .discharge = KSCAN_GPIO_GET_BY_IDX(DT_DRV_INST(n), discharge_gpios, 0),  \
-      .poll_period_ms = DT_INST_PROP(n, poll_period_ms),                       \
-      .idle_poll_period_ms = DT_INST_PROP(n, idle_poll_period_ms),             \
-      .sleep_poll_period_ms = DT_INST_PROP(n, sleep_poll_period_ms),           \
-      .col_channels = DT_INST_PROP(n, col_channels),                           \
-      .rows = INST_ROWS_LEN(n),                                                \
-      .cols = INST_COL_CHANNELS_LEN(n),                                        \
-      .adc_channel = ADC_DT_SPEC_INST_GET(n),                                  \
-  };                                                                           \
-  static int kscan_ec_activity_event_handler_wrapper##n(                       \
-      const zmk_event_t *eh) {                                                 \
-    const struct device *dev = DEVICE_DT_INST_GET(n);                          \
-    return kscan_ec_activity_event_handler(dev, eh);                           \
-  }                                                                            \
-  ZMK_LISTENER(kscan_ec##n, kscan_ec_activity_event_handler_wrapper##n);       \
-  ZMK_SUBSCRIPTION(kscan_ec##n, zmk_activity_state_changed);                   \
-                                                                               \
-  DEVICE_DT_INST_DEFINE(n, &kscan_ec_init, NULL, &kscan_ec_data_##n,           \
-                        &kscan_ec_config_##n, POST_KERNEL,                     \
-                        CONFIG_KSCAN_INIT_PRIORITY, &kscan_ec_api);
-
-DT_INST_FOREACH_STATUS_OKAY(KSCAN_EC_INIT);
+  k_timer_start(&data->work_timer, K_MSEC(poll
