@@ -1,7 +1,7 @@
 /*
-- Copyright (c) 2023 Sviatoslav Bulbakha
+ * Copyright (c) 2023 Sviatoslav Bulbakha
  *
-- SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: MIT
  */
 
 #include "debounce.h"
@@ -54,17 +54,17 @@ const uint16_t release_threshold[] = {
 
 /* RIGHT HAND */
 const uint16_t actuation_threshold[] = {
-    650, 650, 650, 650, 650,
-    650, 650, 650, 650, 650,
-    650, 650, 650, 650, 650,
-    650, 650, 650, 650, 650,
+    550, 550, 550, 550, 550, 550,
+    550, 550, 550, 550, 550, 550,
+    550, 550, 550, 550, 550, 550,
+    550, 550, 550, 550, 550, 550,
 };
 
 const uint16_t release_threshold[] = {
-    600, 600, 600, 600, 600,
-    600, 600, 600, 600, 600,
-    600, 600, 600, 600, 600,
-    600, 600, 600, 600, 600,
+    500, 500, 500, 500, 500, 500,
+    500, 500, 500, 500, 500, 500,
+    500, 500, 500, 500, 500, 500,
+    500, 500, 500, 500, 500, 500,
 };
 #endif
 // clang-format on
@@ -99,12 +99,12 @@ struct kscan_ec_config {
 };
 
 /**
-- Get the index of a matrix state array from a row and column.
+ * Get the index of a matrix state array from a row and column.
  */
 static int state_index_rc(const struct kscan_ec_config *config, const int row,
                           const int col) {
   __ASSERT(row < config->rows, "Invalid row %i", row);
-  __ASSERT(col < config->cols, "Invalid col %i", row);
+  __ASSERT(col < config->cols, "Invalid col %i", col);
 
   return (row * config->cols) + col;
 }
