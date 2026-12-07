@@ -18,7 +18,7 @@
      = <&gpio0 19 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>
      , <&gpio1 1 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>
      , <&gpio0 9 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>
-     , <&gpio0 1 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>
+     , <&gpio0 10 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>
      ;
 
     mux-sel-gpios
