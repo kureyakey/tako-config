@@ -15,10 +15,10 @@
     compatible = "zmk,kscan-gpio-ec";
     label = "KSCAN";
     row-gpios
-    = <&gpio1 10 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>
-     , <&xiao_d 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
-     , <&xiao_d 3 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
-     , <&xiao_d 4 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
+     = <&gpio0 19 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>
+     , <&gpio1 1 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>
+     , <&gpio0 9 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>
+     , <&gpio0 1 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>
      ;
 
     mux-sel-gpios
