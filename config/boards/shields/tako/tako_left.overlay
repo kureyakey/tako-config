@@ -31,7 +31,7 @@
     discharge-gpios = <&xiao_d 5 GPIO_ACTIVE_HIGH>;
     col-channels = <4 6 2 1 3>;
     io-channels = <&adc 1>;
-    power-gpios = <&pro_micro 15 GPIO_ACTIVE_HIGH>;
+    power-gpios = <&gpio0 15 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
   };
 };
 
@@ -46,7 +46,7 @@
     zephyr,reference = "ADC_REF_INTERNAL";
     zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 10)>;
     zephyr,resolution = <10>;
-    zephyr,input-positive = <NRF_SAADC_AIN0>; /* P0.02 */
+    zephyr,input-positive = <NRF_SAADC_AIN1>; /* P0.03 */
   };
 };
 
