@@ -17,8 +17,8 @@
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-#define WAIT_DISCHARGE()
-#define WAIT_CHARGE()
+#define WAIT_DISCHARGE() k_busy_wait(20)
+#define WAIT_CHARGE() k_busy_wait(10)
 
 #define DT_DRV_COMPAT zmk_kscan_gpio_ec
 
@@ -169,12 +169,12 @@ static void kscan_ec_work_handler(struct k_work *work) {
   for (int col = 0; col < config->cols; col++) {
     uint8_t ch = config->col_channels[col];
 
-    // Select mux
-    gpio_pin_set_dt(&config->mux_en.spec, 1);
+    // Select mux (keep enabled during ADC conversion)
     gpio_pin_set_dt(&config->mux_sels.gpios[0].spec, ch & 1);
     gpio_pin_set_dt(&config->mux_sels.gpios[1].spec, ch & 2);
     gpio_pin_set_dt(&config->mux_sels.gpios[2].spec, ch & 4);
-    gpio_pin_set_dt(&config->mux_en.spec, 0);
+    gpio_pin_set_dt(&config->mux_en.spec, 1);
+    k_busy_wait(5);
 
     for (int row = 0; row < config->rows; row++) {
       const int index = state_index_rc(config, row, col);
@@ -204,6 +204,8 @@ static void kscan_ec_work_handler(struct k_work *work) {
       gpio_pin_configure_dt(&config->discharge.spec, GPIO_OUTPUT);
       WAIT_DISCHARGE();
     }
+
+    gpio_pin_set_dt(&config->mux_en.spec, 0);
   }
 
   /* Power off */
