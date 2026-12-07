@@ -29,7 +29,7 @@
 
     mux-en-gpios = <&xiao_d 6 GPIO_ACTIVE_HIGH>;
     discharge-gpios = <&xiao_d 5 GPIO_ACTIVE_HIGH>;
-    col-channels = <4 6 2 1 3>;
+    col-channels = <4 6 2 1 3 5>;
     io-channels = <&adc 1>;
     power-gpios = <&gpio0 15 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
   };
