@@ -22,13 +22,13 @@
      ;
 
     mux-sel-gpios
-    = <&xiao_d 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
-     , <&xiao_d 3 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
-     , <&xiao_d 4 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
+    = <&xiao_d 2 GPIO_ACTIVE_HIGH>
+    , <&xiao_d 3 GPIO_ACTIVE_HIGH>
+    , <&xiao_d 4 GPIO_ACTIVE_HIGH>
     ;
 
-    mux-en-gpios = <&pro_micro 10 GPIO_ACTIVE_HIGH>;
-    discharge-gpios = <&pro_micro 14 GPIO_ACTIVE_HIGH>;
+    mux-en-gpios = <&xiao_d 6 GPIO_ACTIVE_HIGH>;
+    discharge-gpios = <&xiao_d 5 GPIO_ACTIVE_HIGH>;
     col-channels = <4 6 2 1 3>;
     io-channels = <&adc 1>;
     power-gpios = <&pro_micro 15 GPIO_ACTIVE_HIGH>;
@@ -51,5 +51,5 @@
 };
 
 // &nice_view_spi {
-//     cs-gpios = <&pro_micro 7 GPIO_ACTIVE_HIGH>;
+//     cs-gpios = <&xiao_d 7 GPIO_ACTIVE_HIGH>;
 // };
