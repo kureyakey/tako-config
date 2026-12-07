@@ -19,3 +19,5 @@ include:
   - board: xiao_ble//zmk
     shield: tako_right
     cmake-args: -DZMK_EXTRA_MODULES="${GITHUB_WORKSPACE}/config/tako_drivers/"
+  - board: xiao_ble//zmk
+    shield: settings_reset
