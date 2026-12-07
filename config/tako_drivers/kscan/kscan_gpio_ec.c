@@ -1,7 +1,7 @@
 /*
- * Copyright (c) 2023 Sviatoslav Bulbakha
+- Copyright (c) 2023 Sviatoslav Bulbakha
  *
- * SPDX-License-Identifier: MIT
+- SPDX-License-Identifier: MIT
  */
 
 #include "debounce.h"
@@ -54,17 +54,17 @@ const uint16_t release_threshold[] = {
 
 /* RIGHT HAND */
 const uint16_t actuation_threshold[] = {
-    650, 650, 650, 650, 650, 650,
-    650, 650, 650, 650, 650, 650,
-    650, 650, 650, 650, 650, 650,
-    650, 650, 650, 650, 650, 650,
+    650, 650, 650, 650, 650,
+    650, 650, 650, 650, 650,
+    650, 650, 650, 650, 650,
+    650, 650, 650, 650, 650,
 };
 
 const uint16_t release_threshold[] = {
-    600, 600, 600, 600, 600, 600,
-    600, 600, 600, 600, 600, 600,
-    600, 600, 600, 600, 600, 600,
-    600, 600, 600, 600, 600, 600,
+    600, 600, 600, 600, 600,
+    600, 600, 600, 600, 600,
+    600, 600, 600, 600, 600,
+    600, 600, 600, 600, 600,
 };
 #endif
 // clang-format on
@@ -99,12 +99,12 @@ struct kscan_ec_config {
 };
 
 /**
- * Get the index of a matrix state array from a row and column.
+- Get the index of a matrix state array from a row and column.
  */
 static int state_index_rc(const struct kscan_ec_config *config, const int row,
                           const int col) {
   __ASSERT(row < config->rows, "Invalid row %i", row);
-  __ASSERT(col < config->cols, "Invalid col %i", col);
+  __ASSERT(col < config->cols, "Invalid col %i", row);
 
   return (row * config->cols) + col;
 }
@@ -218,23 +218,23 @@ static void kscan_ec_work_handler(struct k_work *work) {
     gpio_pin_set_dt(&config->mux_sels.gpios[i].spec, 0);
   }
 
-  /* Print matrix reads (disabled for smooth typing) */
-  // static int cnt = 0;
-  // if (cnt++ >= (300 / config->poll_period_ms)) {
-  //   cnt = 0;
-  //
-  //   for (int r = 0; r < config->rows; r++) {
-  //     for (int c = 0; c < config->cols; c++) {
-  //       const int index = state_index_rc(config, r, c);
-  //       printk("%6d", matrix_read[index]);
-  //       if (c < config->cols - 1) {
-  //         printk(",");
-  //       }
-  //     }
-  //     printk("\n");
-  //   }
-  //   printk("\n\n");
-  // }
+  /* Print matrix reads */
+  static int cnt = 0;
+  if (cnt++ >= (300 / config->poll_period_ms)) {
+    cnt = 0;
+
+    for (int r = 0; r < config->rows; r++) {
+      for (int c = 0; c < config->cols; c++) {
+        const int index = state_index_rc(config, r, c);
+        printk("%6d", matrix_read[index]);
+        if (c < config->cols - 1) {
+          printk(",");
+        }
+      }
+      printk("\n");
+    }
+    printk("\n\n");
+  }
 
   /* Handle matrix reads */
   for (int r = 0; r < config->rows; r++) {
